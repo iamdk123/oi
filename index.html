@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Geprek Muka Aku v2.0</title>
+    <title>Geprek Muka Aku v3.0</title>
     <style>
         :root {
             --primary: #ff4757;
@@ -150,7 +150,6 @@
         </div>
     </div>
 
-    <!-- 6 Lubang Game (src awal dikosongkan karena diisi otomatis lewat JS) -->
     <div class="grid">
         <div class="hole"><div class="target"><img src="" alt="🤪"></div></div>
         <div class="hole"><div class="target"><img src="" alt="🤪"></div></div>
@@ -178,15 +177,29 @@
     let gameDuration = 15;
 
     // ========================================================
-    // 📝 CATATAN DAFTAR FOTO (UBAH DI SINI)
+    // 📝 DAFTAR FOTO (Nama file sesuaikan seperti kemarin)
     // ========================================================
     const daftarFoto = [
-        "muka1.jpg", // Foto ekspresi 1
-        "muka2.jpg", // Foto ekspresi 2
-        "muka3.jpg", // Foto ekspresi 3
-        "muka4.jpg"  // Foto ekspresi 4
+        "muka1.jpg", 
+        "muka2.jpg", 
+        "muka3.jpg", 
+        "muka4.jpg" 
     ];
+
     // ========================================================
+    // 🔊 AUDIO / SOUND EFFECTS (Menggunakan Link Online Ringan)
+    // ========================================================
+    const hitSound = new Audio("https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav"); 
+    const gameOverSound = new Audio("https://assets.mixkit.co/active_storage/sfx/1435/1435-84.wav");
+
+    // Trik khusus iPhone: iOS memblokir audio otomatis sebelum user berinteraksi.
+    // Fungsi ini "memancing" izin audio agar Safari melepas blokirnya saat tombol Start diklik.
+    function unlockAudio() {
+        hitSound.play().then(() => {
+            hitSound.pause();
+            hitSound.currentTime = 0;
+        }).catch(() => {});
+    }
 
     function randomTime(min, max) {
         return Math.round(Math.random() * (max - min) + min);
@@ -200,7 +213,6 @@
         return hole;
     }
 
-    // Mengambil foto acak dari daftarFoto
     function randomFoto() {
         const idx = Math.floor(Math.random() * daftarFoto.length);
         return daftarFoto[idx];
@@ -212,9 +224,7 @@
         const target = hole.querySelector('.target');
         const img = target.querySelector('img');
         
-        // Sebelum muka naik, ganti fotonya secara acak
         img.src = randomFoto();
-        
         target.classList.add('up');
         
         setTimeout(() => {
@@ -224,6 +234,8 @@
     }
 
     function startGame() {
+        unlockAudio(); // Buka proteksi suara di iPhone
+        
         score = 0;
         timeUp = false;
         scoreBoard.innerText = score;
@@ -245,6 +257,8 @@
             startBtn.style.visibility = 'visible';
             startBtn.innerText = 'MAIN LAGI';
             
+            gameOverSound.play(); // Putar suara game over
+
             let komentar = "";
             if (score === 0) {
                 komentar = "Kok nol? Gak tega ya geprek muka aku? 😏";
@@ -263,6 +277,11 @@
     targets.forEach(target => {
         target.addEventListener('click', function() {
             if(!this.classList.contains('up')) return;
+            
+            // PUTAR SUARA GEPREK (Direset ke 0 agar bisa berbunyi beruntun dengan cepat)
+            hitSound.currentTime = 0;
+            hitSound.play();
+
             score++;
             this.classList.remove('up');
             scoreBoard.innerText = score;
